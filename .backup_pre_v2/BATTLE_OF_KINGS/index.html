@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>BATTLE OF KINGS</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/loading.css" />
+    <link rel="stylesheet" href="css/menu.css" />
+    <link rel="stylesheet" href="css/customization.css" />
+    <link rel="stylesheet" href="css/admob.css" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+  </head>
+  <body>
+    <div class="app-root">
+      <!-- Splash Loading Screen -->
+      <section id="loading-screen" class="loading-screen" aria-label="Loading PHALMORA">
+        <div class="loading-bg-facets" aria-hidden="true"></div>
+
+        <!-- Floating Geometric Squares -->
+        <div class="loading-particles" aria-hidden="true">
+          <span class="lp-sq solid-blue lp-1"></span>
+          <span class="lp-sq solid-blue lp-2"></span>
+          <span class="lp-sq solid-blue lp-3"></span>
+          <span class="lp-sq outline-cyan lp-4"></span>
+          <span class="lp-sq outline-cyan lp-5"></span>
+          <span class="lp-sq solid-blue lp-6"></span>
+          <span class="lp-sq solid-blue lp-7"></span>
+          <span class="lp-sq solid-blue lp-8"></span>
+          <span class="lp-sq outline-purple lp-9"></span>
+          <span class="lp-sq solid-purple lp-10"></span>
+          <span class="lp-sq solid-purple lp-11"></span>
+          <span class="lp-sq outline-purple lp-12"></span>
+        </div>
+
+        <!-- 4 Corner Neon Circuit Accents -->
+        <div class="loading-corner loading-corner-tl" aria-hidden="true">
+          <svg viewBox="0 0 320 250" fill="none">
+            <defs>
+              <linearGradient id="lc-tl-blue" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00f0ff" />
+                <stop offset="55%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#9333ea" />
+              </linearGradient>
+              <linearGradient id="lc-tl-wing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.82" />
+                <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 142,0 92,48 0,136" fill="url(#lc-tl-wing)" opacity="0.55" />
+            <polygon points="0,126 78,52 104,52 0,158" fill="#a855f7" opacity="0.48" />
+            <polyline points="0,98 70,98 118,50 184,50 226,8 308,8" stroke="url(#lc-tl-blue)" stroke-width="2.6" />
+            <polyline points="0,118 82,118 134,66 196,66 244,18 320,18" stroke="#00e5ff" stroke-width="1.4" opacity="0.65" />
+            <circle cx="70" cy="98" r="3.5" fill="#7dd3fc" />
+            <circle cx="184" cy="50" r="3" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div class="loading-corner loading-corner-tr" aria-hidden="true">
+          <svg viewBox="0 0 320 250" fill="none">
+            <defs>
+              <linearGradient id="lc-tr-cyan" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00f5ff" />
+                <stop offset="60%" stop-color="#0ea5e9" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+            </defs>
+            <polygon points="320,0 245,0 194,52 254,52 320,116" fill="url(#lc-tr-cyan)" opacity="0.45" />
+            <polyline points="320,86 248,86 196,34 110,34 76,0" stroke="#00e5ff" stroke-width="2.6" />
+            <polyline points="320,104 238,104 182,48 102,48 56,0" stroke="#38bdf8" stroke-width="1.35" opacity="0.65" />
+            <circle cx="248" cy="86" r="4" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div class="loading-corner loading-corner-bl" aria-hidden="true">
+          <svg viewBox="0 0 320 250" fill="none">
+            <defs>
+              <linearGradient id="lc-bl-cyan" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00f5ff" />
+                <stop offset="100%" stop-color="#2563eb" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,250 112,250 56,192 0,192" fill="#0ea5e9" opacity="0.45" />
+            <polyline points="0,162 46,162 118,232 166,232 184,250" stroke="url(#lc-bl-cyan)" stroke-width="2.8" />
+            <polyline points="0,182 36,182 104,250" stroke="#38bdf8" stroke-width="1.4" opacity="0.7" />
+            <circle cx="46" cy="162" r="4" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div class="loading-corner loading-corner-br" aria-hidden="true">
+          <svg viewBox="0 0 320 250" fill="none">
+            <defs>
+              <linearGradient id="lc-br-mix" x1="1" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#d946ef" />
+                <stop offset="50%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#00e5ff" />
+              </linearGradient>
+            </defs>
+            <polygon points="320,250 218,250 278,190 320,148" fill="#a855f7" opacity="0.42" />
+            <polygon points="320,250 252,250 292,210 320,210" fill="#0ea5e9" opacity="0.52" />
+            <polyline points="320,136 254,202 188,202 140,250" stroke="url(#lc-br-mix)" stroke-width="2.6" />
+            <polyline points="320,164 268,216 202,216 168,250" stroke="#00e5ff" stroke-width="1.4" opacity="0.7" />
+            <circle cx="254" cy="202" r="3.8" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <!-- Center PHALMORA Emblem, Typography & Progress -->
+        <div class="loading-stage">
+          <div class="loading-emblem-wrap" aria-hidden="true">
+            <div class="loading-emblem-glow"></div>
+            <svg class="loading-emblem-svg" viewBox="0 0 220 170" fill="none">
+              <defs>
+                <linearGradient id="ph-p-grad" x1="42" y1="20" x2="150" y2="152" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00f5ff" />
+                  <stop offset="46%" stop-color="#2563eb" />
+                  <stop offset="82%" stop-color="#9333ea" />
+                  <stop offset="100%" stop-color="#d946ef" />
+                </linearGradient>
+                <linearGradient id="ph-p-hi" x1="60" y1="20" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#e879f9" stop-opacity="0.65" />
+                </linearGradient>
+                <linearGradient id="ph-ring-grad" x1="26" y1="138" x2="192" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00f5ff" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#60a5fa" />
+                </linearGradient>
+              </defs>
+
+              <!-- Back segment of tilted orbital swoosh -->
+              <path
+                d="M 44 128 C 28 112, 62 72, 118 48 C 154 33, 182 32, 188 46"
+                stroke="#0ea5e9"
+                stroke-width="4"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+
+              <!-- Stylized Geometric P -->
+              <path
+                d="M 74 26 L 136 26 C 166 26, 178 46, 170 72 C 162 98, 136 112, 106 112 L 86 112 L 73 146 L 46 146 L 78 58 L 54 58 Z M 102 52 L 90 86 L 114 86 C 128 86, 138 78, 141 68 C 144 58, 136 52, 122 52 Z"
+                fill="url(#ph-p-grad)"
+              />
+              <path
+                d="M 74 26 L 136 26 C 152 26, 162 32, 168 41 L 142 54 C 138 52, 130 52, 122 52 L 102 52 L 60 58 L 54 58 Z"
+                fill="url(#ph-p-hi)"
+                opacity="0.55"
+              />
+
+              <!-- Front sweep of tilted orbital swoosh -->
+              <path
+                d="M 188 46 C 194 64, 158 104, 102 128 C 60 146, 26 146, 26 126 C 26 116, 36 104, 52 94"
+                stroke="url(#ph-ring-grad)"
+                stroke-width="6.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 178 56 C 162 82, 128 110, 84 128 C 56 140, 34 140, 30 130"
+                stroke="#e0f2fe"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                opacity="0.85"
+              />
+
+              <!-- Upper-right 4-point star flare -->
+              <g class="loading-star-flare">
+                <path
+                  d="M 184 14 L 188 32 L 206 36 L 188 40 L 184 58 L 180 40 L 162 36 L 180 32 Z"
+                  fill="#e0f7ff"
+                />
+                <circle cx="184" cy="36" r="4.2" fill="#ffffff" />
+              </g>
+            </svg>
+          </div>
+
+          <h1 class="loading-brand-title">PHALMORA</h1>
+
+          <div class="loading-tagline-row">
+            <span class="loading-side-line" aria-hidden="true"></span>
+            <div class="loading-tagline">
+              <span>DREAM</span>
+              <span class="loading-diamond" aria-hidden="true"></span>
+              <span>CREATE</span>
+              <span class="loading-diamond" aria-hidden="true"></span>
+              <span>PLAY</span>
+            </div>
+            <span class="loading-side-line is-right" aria-hidden="true"></span>
+          </div>
+
+          <div class="loading-horizon-beam" aria-hidden="true"></div>
+
+          <p class="loading-subtitle">BUILDING A BRIGHTER DIGITAL TOMORROW</p>
+
+          <div class="loading-progress-wrap">
+            <div
+              id="loading-bar-track"
+              class="loading-bar-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-label="Loading progress"
+            >
+              <div id="loading-bar-fill" class="loading-bar-fill"></div>
+            </div>
+            <div id="loading-percent" class="loading-percent">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 1: Main Menu -->
+      <section id="screen-menu" class="screen menu-screen is-active" aria-label="Main Menu">
+        <div class="menu-center-card">
+          <button id="btn-open-settings" type="button" class="menu-settings-corner" aria-label="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <div class="crown-emblem-box" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 18h20v2H2z"></path>
+              <path d="M4 16L2 7l5.5 4L12 4l4.5 7L22 7l-2 9H4z"></path>
+            </svg>
+          </div>
+
+          <div class="menu-title-lockup">
+            <span class="title-top">BATTLE OF</span>
+            <span class="title-bottom">KINGS</span>
+          </div>
+
+          <div class="menu-kicker">CLAIM THE THRONE</div>
+
+          <div class="menu-profile-card">
+            <div class="profile-card-top">
+              <canvas id="menu-hero-emblem" width="56" height="56" class="menu-hero-emblem"></canvas>
+              <div class="profile-meta">
+                <div class="profile-identity-row">
+                  <span id="menu-emblem-badges" class="menu-emblem-badges" aria-hidden="true"></span>
+                  <span id="menu-player-name" class="menu-player-name">Player</span>
+                </div>
+                <div id="menu-hero-plate" class="hero-hex-plate" style="--plate-color: #00e5ff">
+                  <span id="menu-hero-name">SWORDMASTER</span>
+                  <small id="menu-hero-weapon">(Sword)</small>
+                </div>
+                <div id="menu-hero-role" class="profile-hero-sub">FREE STARTER HERO · FREE-FOR-ALL</div>
+              </div>
+              <div id="menu-level-label" class="profile-level-label">LV <span id="menu-hero-badge">1</span></div>
+            </div>
+            <div class="profile-xp-bar">
+              <div id="menu-xp-fill" class="profile-xp-fill" style="width: 0%"></div>
+              <span id="menu-xp-text" class="profile-xp-text">0 / 100 XP</span>
+            </div>
+            <div class="menu-profile-foot">
+              <span id="menu-loadout-badge" class="menu-loadout-tag">LOADOUT: BALANCED</span>
+              <div class="menu-wallet-group">
+                <span id="menu-coins-text" class="menu-coins-line tabular">0 COINS</span>
+                <button id="btn-open-credits" type="button" class="menu-credits-btn">+50 CREDITS</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-stack-actions">
+            <button id="btn-play-match" type="button" class="btn btn-play-neon">PLAY OFFLINE</button>
+            <button id="btn-open-multiplayer" type="button" class="btn btn-multiplayer">ONLINE PVP · MULTIPLAYER</button>
+            <button id="btn-open-customization" type="button" class="btn btn-custom-neon">CUSTOMIZATION CENTER</button>
+            <button id="btn-open-sandbox" type="button" class="btn btn-secondary">SANDBOX · SINGLE PLAYER</button>
+          </div>
+
+          <div id="menu-status-line" class="menu-status-line">OFFLINE & ONLINE PVP · UP TO 10 FIGHTERS</div>
+
+          <div class="menu-dual-buttons">
+            <button id="btn-open-heroes" type="button" class="btn btn-secondary">HEROES</button>
+            <button id="btn-open-updates" type="button" class="btn btn-secondary">UPDATES</button>
+          </div>
+
+          <div class="menu-footer-caption">
+            LOCAL PROFILE · PROGRESS & COINS SAVED ON DEVICE
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Hero Selection -->
+      <section id="screen-heroes" class="screen menu-screen" aria-label="Hero Selection">
+        <div class="hero-select-shell">
+          <div class="section-header">
+            <div>
+              <h2>Select Your Champion</h2>
+              <div id="heroes-coins-badge" class="tabular" style="color: #facc15; font-size: 0.9rem; margin-top: 4px;">0 Coins</div>
+            </div>
+            <div class="menu-topbar-actions">
+              <button id="btn-heroes-back" type="button" class="btn btn-secondary btn-sm">Back</button>
+              <button id="btn-heroes-customize" type="button" class="btn btn-secondary btn-sm">Customize</button>
+              <button id="btn-heroes-play" type="button" class="btn btn-play-neon btn-sm">PLAY</button>
+            </div>
+          </div>
+
+          <div id="heroes-admob-slot" class="admob-slot-wrap"></div>
+
+          <div id="hero-quick-nav" class="hero-quick-nav" aria-label="Jump to champion"></div>
+
+          <div id="hero-cards-grid" class="hero-cards-grid"></div>
+
+          <div class="hero-abilities-detail">
+            <h3 id="hero-detail-title">Ability Kit</h3>
+            <div id="hero-abilities-grid" class="abilities-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2B: Customization Center -->
+      <section id="screen-customization" class="screen menu-screen" aria-label="Customization Center"></section>
+
+      <!-- Screen 3: Playable Arena & MOBA HUD -->
+      <section id="screen-game" class="screen game-screen" aria-label="Arena">
+        <canvas id="arena-canvas"></canvas>
+
+        <div class="hud-layer">
+          <!-- Top HUD -->
+          <div class="hud-top">
+            <div class="hud-leaderboard">
+              <ul id="hud-leaderboard-list" class="leaderboard-list"></ul>
+            </div>
+
+            <div class="hud-center-top">
+              <div class="match-timer-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="hud-match-timer" class="match-timer">05:00</span>
+              </div>
+              <div id="hud-room-badge" class="hud-room-badge hidden"></div>
+              <div id="kill-feed" class="kill-feed" aria-live="polite"></div>
+            </div>
+
+            <div class="hud-top-right">
+              <button id="btn-hud-pause" type="button" class="hud-gear-btn" aria-label="Pause and Settings">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
+              <div class="minimap-card">
+                <canvas id="minimap-canvas" width="126" height="126"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom-Center XP & Hero Resource Pill -->
+          <div class="hud-bottom-center">
+            <div class="hud-mini-vitals">
+              <span>HP <strong id="hud-hp-text" class="tabular">500/500</strong></span>
+              <span id="hud-resource-text" class="tabular">EN 100/100</span>
+              <span>K <strong id="hud-stat-kills" class="tabular">0</strong></span>
+            </div>
+            <div class="hud-xp-pill">
+              <div id="hud-xp-fill" class="hud-xp-fill-bg" style="width: 0%"></div>
+              <span id="hud-level" class="hud-xp-lv">Lv. 1</span>
+              <span id="hud-xp-numbers" class="hud-xp-numbers">0 / 100 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Joystick & Curved Tap-Drag Skill Wheel -->
+        <div class="controls-hud-layer">
+          <div id="joystick-zone" class="joystick-zone" aria-label="Movement joystick">
+            <span class="joystick-dir joystick-dir-up"></span>
+            <span class="joystick-dir joystick-dir-down"></span>
+            <span class="joystick-dir joystick-dir-left"></span>
+            <span class="joystick-dir joystick-dir-right"></span>
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+
+          <div id="skill-cancel-zone" class="skill-cancel-zone hidden">
+            <span>✕</span>
+            <span>CANCEL</span>
+          </div>
+
+          <div class="skill-wheel-cluster" aria-label="Skills and Attack">
+            <!-- Skill Q (1) -->
+            <button id="hud-skill-Q" type="button" class="skill-arc-btn skill-pos-Q" data-ability-trigger="Q">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#c084fc" aria-hidden="true">
+                <path d="M12 2L16.5 14L12 22L7.5 14L12 2Z"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">Q</span>
+              <span id="hud-skill-upg-Q" class="skill-upgrade-plus hidden" data-upgrade-slot="Q">+</span>
+              <span id="hud-skill-cd-Q" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Skill E (2) -->
+            <button id="hud-skill-E" type="button" class="skill-arc-btn skill-pos-E" data-ability-trigger="E">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 18C7 10 13 6 20 6"></path>
+                <path d="M8 20C12 14 16 11 21 11"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">E</span>
+              <span id="hud-skill-upg-E" class="skill-upgrade-plus hidden" data-upgrade-slot="E">+</span>
+              <span id="hud-skill-cd-E" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Skill R (3) -->
+            <button id="hud-skill-R" type="button" class="skill-arc-btn skill-pos-R" data-ability-trigger="R">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#38bdf8" aria-hidden="true">
+                <path d="M4 15c3-6 8-9 15-9-2 4-5 6-8 6 2 2 5 2 8 2-4 4-9 5-15 1z"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">R</span>
+              <span id="hud-skill-upg-R" class="skill-upgrade-plus hidden" data-upgrade-slot="R">+</span>
+              <span id="hud-skill-cd-R" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Skill F (4) -->
+            <button id="hud-skill-F" type="button" class="skill-arc-btn skill-pos-F" data-ability-trigger="F">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#facc15" aria-hidden="true">
+                <path d="M12 3l2.4 5.5L20 7l-2.5 7H6.5L4 7l5.6 1.5L12 3zm-6 14h12v2H6v-2z"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">F</span>
+              <span id="hud-skill-upg-F" class="skill-upgrade-plus hidden" data-upgrade-slot="F">+</span>
+              <span id="hud-skill-cd-F" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Skill T (5 - Jonathan Net Trap) -->
+            <button id="hud-skill-T" type="button" class="skill-arc-btn skill-pos-T hidden" data-ability-trigger="T">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22ff88" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="8"></circle>
+                <path d="M6 12h12M12 6v12"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">T</span>
+              <span id="hud-skill-cd-T" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Special (Space) -->
+            <button id="hud-skill-Space" type="button" class="skill-arc-btn skill-pos-Space" data-ability-trigger="Space">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 17h16v2H4z"></path>
+                <path d="M5 15L3 7l4.5 3.5L12 5l4.5 5.5L21 7l-2 8H5z"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">SPC</span>
+              <span id="hud-skill-upg-Space" class="skill-upgrade-plus hidden" data-upgrade-slot="Space">+</span>
+              <span id="hud-skill-cd-Space" class="skill-cd-mask hidden"></span>
+            </button>
+
+            <!-- Basic Attack (J) -->
+            <button id="hud-skill-attack" type="button" class="skill-arc-btn skill-pos-attack" data-ability-trigger="attack">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 17.5L3 6V3h3l11.5 11.5"></path>
+                <path d="M13 19l6-6"></path>
+                <path d="M16 16l4 4"></path>
+                <path d="M19 21l2-2"></path>
+              </svg>
+              <span class="skill-drag-thumb"></span>
+              <span class="skill-badge-num">J</span>
+              <span id="hud-skill-cd-attack" class="skill-cd-mask hidden"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Draggable & Collapsible Sandbox Panel -->
+        <aside id="sandbox-drawer" class="sandbox-drawer hidden" aria-label="Sandbox Controls">
+          <div id="sandbox-drag-handle" class="sandbox-drawer-head">
+            <span>Sandbox Tools (Drag)</span>
+            <button id="sandbox-collapse-btn" type="button" class="sandbox-collapse-btn" aria-label="Collapse Sandbox">−</button>
+          </div>
+          <div id="sandbox-drawer-body" class="sandbox-drawer-body">
+            <label class="sandbox-toggle">
+              <span>Hero</span>
+              <select id="sandbox-hero-select" class="setting-select"></select>
+            </label>
+            <label class="sandbox-toggle">
+              <span>God Mode</span>
+              <input id="sandbox-god" type="checkbox" />
+            </label>
+            <label class="sandbox-toggle">
+              <span>Zero Cooldowns</span>
+              <input id="sandbox-cooldown" type="checkbox" />
+            </label>
+            <div class="sandbox-grid">
+              <button id="sandbox-levelup" type="button" class="btn btn-secondary btn-sm">+100 XP</button>
+              <button id="sandbox-spawn-dummy" type="button" class="btn btn-secondary btn-sm">+1 Dummy</button>
+              <button id="sandbox-spawn-bot" type="button" class="btn btn-secondary btn-sm">+1 Bot</button>
+              <button id="sandbox-clear-bots" type="button" class="btn btn-danger btn-sm">Clear All</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Respawn Countdown Overlay -->
+        <div id="respawn-overlay" class="respawn-overlay hidden">
+          <div class="respawn-card">
+            <h3>Defeated</h3>
+            <p>Respawning in <strong id="respawn-countdown" class="tabular">3.0s</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Results Screen -->
+      <section id="screen-results" class="screen menu-screen" aria-label="Match Results">
+        <div class="results-shell">
+          <div class="results-banner">
+            <div>
+              <h2 id="results-headline">Match Complete</h2>
+              <p id="results-subline" class="hero-card-desc"></p>
+            </div>
+            <div class="results-actions">
+              <button id="btn-results-menu" type="button" class="btn btn-secondary">Main Menu</button>
+              <button id="btn-results-again" type="button" class="btn btn-play-neon btn-sm">PLAY AGAIN</button>
+            </div>
+          </div>
+
+          <div class="results-summary-grid">
+            <div class="summary-box">
+              <span>Placement</span>
+              <strong id="res-rank">#1 / 10</strong>
+            </div>
+            <div class="summary-box">
+              <span>Kills</span>
+              <strong id="res-kills">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>Deaths</span>
+              <strong id="res-deaths">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>Final Level</span>
+              <strong id="res-level">Lv.1</strong>
+            </div>
+          </div>
+
+          <div class="results-table-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th class="num">Rank</th>
+                  <th>Fighter</th>
+                  <th>Hero</th>
+                  <th class="num">Level</th>
+                  <th class="num">Kills</th>
+                  <th class="num">Deaths</th>
+                  <th class="num">Damage</th>
+                </tr>
+              </thead>
+              <tbody id="results-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Match Paused">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Match Paused</h2>
+          </div>
+          <div class="settings-list">
+            <button id="btn-pause-resume" type="button" class="btn btn-play-neon btn-sm">Resume Match</button>
+            <button id="btn-pause-finish" type="button" class="btn btn-secondary">Finish & Results</button>
+            <button id="btn-pause-settings" type="button" class="btn btn-secondary">Settings</button>
+            <button id="btn-pause-quit" type="button" class="btn btn-danger">Exit to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Updates Modal -->
+      <div id="modal-updates" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Updates">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Updates & Mechanics</h2>
+            <button id="btn-updates-close" type="button" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+          <ul class="updates-list">
+            <li><strong>Online PvP Multiplayer:</strong> Battle real players live in shared rooms (or create custom room codes) with optional bot backfill.</li>
+            <li><strong>4 Distinct Champions:</strong> Swordmaster (free), Xeno (900 coins), Beta (1,000 coins), and Jonathan (1,200 coins).</li>
+            <li><strong>Progression:</strong> Earn 100 coins and 60 XP per kill outside Sandbox, stored locally in your browser.</li>
+            <li><strong>Tap-Drag & Multi-Touch:</strong> Move with the bottom-left joystick while aiming and casting skills independently at the bottom-right.</li>
+            <li><strong>Draggable Sandbox:</strong> Switch heroes freely, spawn practice dummies, summon bots, and test builds with zero cooldowns or God Mode.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Multiplayer Lobby Modal -->
+      <div id="modal-multiplayer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Online PvP Multiplayer">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Online PvP Arena</h2>
+            <button id="btn-mp-close" type="button" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+
+          <div class="mp-form-grid">
+            <div class="mp-field">
+              <label for="mp-player-name">Fighter Name</label>
+              <input id="mp-player-name" type="text" class="mp-input" maxlength="16" placeholder="KingPlayer" />
+            </div>
+            <div class="mp-field">
+              <label for="mp-room-code">Room Code</label>
+              <input id="mp-room-code" type="text" class="mp-input" maxlength="12" value="PUBLIC" placeholder="PUBLIC" />
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>Fill Empty Slots with Bots</strong>
+              <span>Keep arena populated up to 10 fighters while players join</span>
+            </div>
+            <input id="mp-fill-bots" type="checkbox" checked />
+          </div>
+
+          <div class="mp-actions-row">
+            <button id="btn-mp-quick" type="button" class="btn btn-play-neon btn-sm">Quick Join PUBLIC</button>
+            <button id="btn-mp-join" type="button" class="btn btn-primary btn-sm">Join / Create Room</button>
+          </div>
+
+          <div id="mp-status-text" class="mp-status-banner">Enter a room code or tap Quick Join PUBLIC to fight live.</div>
+
+          <div class="mp-rooms-section">
+            <div class="mp-rooms-head">
+              <span>Active Arenas</span>
+              <button id="btn-mp-refresh" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+            <div id="mp-rooms-list" class="mp-rooms-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Settings</h2>
+            <button id="btn-settings-close" type="button" class="btn btn-secondary btn-sm">Done</button>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Sound Effects</strong>
+                <span>Hit, cast, kill, level-up and death sounds</span>
+              </div>
+              <input id="set-sfx-enabled" type="checkbox" checked />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Menu & Arena Music</strong>
+                <span>Synthesized background music tracks</span>
+              </div>
+              <input id="set-music-enabled" type="checkbox" checked />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Automatic Aiming</strong>
+                <span>Tap skills auto-aim toward the nearest rival</span>
+              </div>
+              <input id="set-auto-aim" type="checkbox" checked />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Damage Numbers</strong>
+                <span>Show floating combat damage values</span>
+              </div>
+              <input id="set-damage-numbers" type="checkbox" checked />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Bot Difficulty</strong>
+                <span>Easy (650ms) · Normal (350ms) · Hard (180ms) · Expert (90ms)</span>
+              </div>
+              <select id="set-difficulty" class="setting-select">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+                <option value="expert">Expert</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Always Show Joystick</strong>
+                <span>Keep virtual joystick visible on desktop</span>
+              </div>
+              <input id="set-force-touch" type="checkbox" checked />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits & Rewarded Ad Modal -->
+      <div id="modal-credits" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Credits and Free Rewards">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Credits &amp; Free Rewards</h2>
+            <button id="btn-credits-close" type="button" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+          <div id="modal-credits-slot" class="admob-slot-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="js/config.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/heroes.js"></script>
+    <script defer src="js/customizationData.js"></script>
+    <script defer src="js/customization.js"></script>
+    <script defer src="js/customizationUi.js"></script>
+    <script defer src="js/admob-config.js"></script>
+    <script defer src="js/reward-manager.js"></script>
+    <script defer src="js/admob.js"></script>
+    <script defer src="js/arena.js"></script>
+    <script defer src="js/controls.js"></script>
+    <script defer src="js/monsters.js"></script>
+    <script defer src="js/combat.js"></script>
+    <script defer src="js/player.js"></script>
+    <script defer src="js/bots.js"></script>
+    <script defer src="js/sandbox.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/multiplayer.js"></script>
+    <script defer src="js/game.js"></script>
+    <script defer src="js/loading.js"></script>
+    <script defer src="js/main.js"></script>
+  </body>
+</html>

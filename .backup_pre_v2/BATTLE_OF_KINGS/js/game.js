@@ -1,0 +1,992 @@
+/**
+ * BATTLE OF KINGS — Main Game Loop, Offline Progression & State Coordinator
+ */
+window.BOK = window.BOK || {};
+
+window.BOK.Game = (function () {
+  var CONFIG = window.BOK.CONFIG;
+  var Audio = window.BOK.Audio;
+  var Arena = window.BOK.Arena;
+  var Combat = window.BOK.Combat;
+  var Monsters = window.BOK.Monsters;
+  var Player = window.BOK.Player;
+  var Bots = window.BOK.Bots;
+  var Controls = window.BOK.Controls;
+  var Sandbox = window.BOK.Sandbox;
+  var UI = window.BOK.UI;
+  var Multiplayer = window.BOK.Multiplayer;
+  var Customization = window.BOK.Customization;
+  var CustomizationUi = window.BOK.CustomizationUi;
+  var RewardManager = window.BOK.RewardManager;
+  var AdMob = window.BOK.AdMob;
+
+  var canvas = null;
+  var ctx = null;
+  var animationId = null;
+  var lastTimestamp = 0;
+
+  var mode = 'menu';
+  var isSandbox = false;
+  var isMultiplayer = false;
+  var mpRoomCode = null;
+  var mpInputTimer = 0;
+  var mpHeldAttackTimer = 0;
+  var isPaused = false;
+  var matchTimeRemaining = CONFIG.MATCH_DURATION_SECONDS;
+  var elapsedSec = 0;
+  var matchEarnedCoins = 0;
+  var matchEarnedXp = 0;
+
+  var fighters = [];
+  var player = null;
+  var camera = { x: 0, y: 0 };
+  var settings = loadJson(CONFIG.STORAGE_SETTINGS_KEY, CONFIG.DEFAULT_SETTINGS);
+  var profile = loadJson(CONFIG.STORAGE_PROFILE_KEY, CONFIG.DEFAULT_PROFILE);
+
+  function loadJson(key, fallback) {
+    var base = JSON.parse(JSON.stringify(fallback));
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.assign(base, parsed);
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return base;
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(CONFIG.STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore
+    }
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(CONFIG.STORAGE_PROFILE_KEY, JSON.stringify(profile));
+    } catch {
+      // Ignore
+    }
+  }
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    Controls.updateTouchVisibility(settings.forceTouchControls);
+  }
+
+  function init() {
+    canvas = document.getElementById('arena-canvas');
+    ctx = canvas ? canvas.getContext('2d') : null;
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    Audio.updateSettings(settings);
+    Combat.setChestBrokenCallback(handleChestBroken);
+    Controls.init(canvas, handlePauseToggle);
+    Controls.updateTouchVisibility(settings.forceTouchControls);
+
+    Sandbox.init({
+      getPlayer: function () {
+        return player;
+      },
+      getFighters: function () {
+        return fighters;
+      },
+      replacePlayer: function (nextPlayer) {
+        for (var i = 0; i < fighters.length; i += 1) {
+          if (fighters[i].isPlayer) {
+            fighters[i] = nextPlayer;
+            break;
+          }
+        }
+        player = nextPlayer;
+        UI.refreshSkillBarLabels(player.hero);
+      },
+    });
+
+    if (Customization) {
+      Customization.init(profile, saveProfile);
+    }
+    if (CustomizationUi) {
+      CustomizationUi.init({
+        getProfile: function () {
+          return profile;
+        },
+        onSelectHero: handleSelectHero,
+        onSaved: function () {
+          refreshMenus();
+        },
+        onClose: function () {
+          Audio.playSfx('ui');
+          mode = 'menu';
+          refreshMenus();
+          UI.showScreen('screen-menu');
+        },
+      });
+    }
+
+    if (RewardManager) {
+      RewardManager.init({
+        getBalance: function () {
+          return profile.coins || 0;
+        },
+        addCredits: function (amount) {
+          profile.coins = Math.max(0, (profile.coins || 0) + amount);
+          saveProfile();
+          Audio.playSfx('levelup');
+          refreshMenus();
+          if (mode === 'customization' && CustomizationUi && CustomizationUi.render) {
+            CustomizationUi.render();
+          }
+        },
+      });
+    }
+    if (AdMob) {
+      AdMob.init({
+        getPlayerId: function () {
+          return Customization ? Customization.getPlayerId() : 'local_player';
+        },
+        onPauseForAd: function () {
+          if (Audio.pauseForAd) Audio.pauseForAd();
+          if (mode === 'playing' && !isMultiplayer && !isPaused) {
+            setPaused(true);
+          }
+        },
+        onResumeFromAd: function () {
+          if (Audio.resumeAfterAd) Audio.resumeAfterAd();
+        },
+      });
+      AdMob.mountWidget(document.getElementById('heroes-admob-slot'));
+      AdMob.mountWidget(document.getElementById('modal-credits-slot'));
+    }
+
+    bindMenuEvents();
+    bindMultiplayerEvents();
+    bindSettingsEvents();
+    bindUpgradeButtons();
+    refreshMenus();
+
+    UI.showScreen('screen-menu');
+    startLoop();
+  }
+
+  function bindUpgradeButtons() {
+    var upgradeBtns = document.querySelectorAll('[data-upgrade-slot]');
+    for (var i = 0; i < upgradeBtns.length; i += 1) {
+      (function (btn) {
+        var slot = btn.getAttribute('data-upgrade-slot');
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!player || !slot) return;
+          if (isMultiplayer && Multiplayer) {
+            Multiplayer.sendUpgrade(slot);
+          } else {
+            Combat.upgradeSkill(player, slot);
+          }
+        });
+      })(upgradeBtns[i]);
+    }
+  }
+
+  function bindMenuEvents() {
+    var btnPlay = document.getElementById('btn-play-match');
+    var btnHeroSelect = document.getElementById('btn-open-heroes');
+    var btnCustomization = document.getElementById('btn-open-customization');
+    var btnHeroesCustomize = document.getElementById('btn-heroes-customize');
+    var btnSandbox = document.getElementById('btn-open-sandbox');
+    var btnUpdates = document.getElementById('btn-open-updates');
+    var btnUpdatesClose = document.getElementById('btn-updates-close');
+    var btnSettingsMenu = document.getElementById('btn-open-settings');
+    var btnBackFromHeroes = document.getElementById('btn-heroes-back');
+    var btnEnterFromHeroes = document.getElementById('btn-heroes-play');
+    var btnPause = document.getElementById('btn-hud-pause');
+    var btnResume = document.getElementById('btn-pause-resume');
+    var btnPauseFinish = document.getElementById('btn-pause-finish');
+    var btnPauseSettings = document.getElementById('btn-pause-settings');
+    var btnPauseQuit = document.getElementById('btn-pause-quit');
+    var btnPlayAgain = document.getElementById('btn-results-again');
+    var btnResultsMenu = document.getElementById('btn-results-menu');
+
+    function openCustomizationCenter() {
+      Audio.unlock();
+      Audio.playSfx('ui');
+      mode = 'customization';
+      if (CustomizationUi) {
+        CustomizationUi.open(profile.selectedHero);
+      }
+      UI.showScreen('screen-customization');
+    }
+
+    var btnOpenCredits = document.getElementById('btn-open-credits');
+    var btnCloseCredits = document.getElementById('btn-credits-close');
+    var modalCredits = document.getElementById('modal-credits');
+
+    if (btnOpenCredits && modalCredits) {
+      btnOpenCredits.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        if (AdMob) AdMob.renderAllMountedWidgets();
+        modalCredits.classList.remove('hidden');
+      });
+    }
+
+    if (btnCloseCredits && modalCredits) {
+      btnCloseCredits.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        modalCredits.classList.add('hidden');
+      });
+    }
+
+    if (btnPlay) {
+      btnPlay.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        startMatch(false);
+      });
+    }
+
+    if (btnCustomization) {
+      btnCustomization.addEventListener('click', openCustomizationCenter);
+    }
+
+    if (btnHeroesCustomize) {
+      btnHeroesCustomize.addEventListener('click', openCustomizationCenter);
+    }
+
+    if (btnSandbox) {
+      btnSandbox.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        startMatch(true);
+      });
+    }
+
+    if (btnHeroSelect) {
+      btnHeroSelect.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        mode = 'heroSelect';
+        refreshMenus();
+        UI.showScreen('screen-heroes');
+      });
+    }
+
+    if (btnUpdates) {
+      btnUpdates.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        var modal = document.getElementById('modal-updates');
+        if (modal) modal.classList.remove('hidden');
+      });
+    }
+
+    if (btnUpdatesClose) {
+      btnUpdatesClose.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        var modal = document.getElementById('modal-updates');
+        if (modal) modal.classList.add('hidden');
+      });
+    }
+
+    if (btnBackFromHeroes) {
+      btnBackFromHeroes.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        mode = 'menu';
+        refreshMenus();
+        UI.showScreen('screen-menu');
+      });
+    }
+
+    if (btnEnterFromHeroes) {
+      btnEnterFromHeroes.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        startMatch(false);
+      });
+    }
+
+    if (btnSettingsMenu) {
+      btnSettingsMenu.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        openSettingsModal();
+      });
+    }
+
+    if (btnPause) {
+      btnPause.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        handlePauseToggle();
+      });
+    }
+
+    if (btnResume) {
+      btnResume.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        setPaused(false);
+      });
+    }
+
+    if (btnPauseFinish) {
+      btnPauseFinish.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        finishMatch();
+      });
+    }
+
+    if (btnPauseSettings) {
+      btnPauseSettings.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        openSettingsModal();
+      });
+    }
+
+    if (btnPauseQuit) {
+      btnPauseQuit.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        setPaused(false);
+        returnToMenu();
+      });
+    }
+
+    if (btnPlayAgain) {
+      btnPlayAgain.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        if (isMultiplayer && Multiplayer && Multiplayer.isConnected()) {
+          Multiplayer.sendRestart();
+        } else {
+          startMatch(isSandbox);
+        }
+      });
+    }
+
+    if (btnResultsMenu) {
+      btnResultsMenu.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        returnToMenu();
+      });
+    }
+  }
+
+  function setMpStatus(text, isError) {
+    var el = document.getElementById('mp-status-text');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('is-error', Boolean(isError));
+  }
+
+  function refreshMpRoomsList() {
+    if (!Multiplayer) return;
+    Multiplayer.fetchRooms(function (rooms, err) {
+      UI.renderRoomsList(rooms, err, function (selectedCode) {
+        var codeInput = document.getElementById('mp-room-code');
+        if (codeInput) codeInput.value = selectedCode;
+        joinMultiplayerRoom(selectedCode);
+      });
+    });
+  }
+
+  function joinMultiplayerRoom(overrideCode) {
+    if (!Multiplayer) return;
+    var nameInput = document.getElementById('mp-player-name');
+    var codeInput = document.getElementById('mp-room-code');
+    var botsToggle = document.getElementById('mp-fill-bots');
+
+    var playerName = (nameInput && nameInput.value.trim()) || profile.playerName || 'KingPlayer';
+    profile.playerName = playerName.slice(0, 16);
+    saveProfile();
+
+    var code = overrideCode || (codeInput && codeInput.value) || 'PUBLIC';
+    var fillBots = botsToggle ? botsToggle.checked : true;
+
+    Multiplayer.connectAndJoin({
+      roomCode: code,
+      playerName: profile.playerName,
+      heroId: profile.selectedHero,
+      fillBots: fillBots,
+      profilePlayerId: Customization ? Customization.getPlayerId() : null,
+      loadout: Customization ? Customization.getActiveLoadout(profile.selectedHero) : null,
+    });
+  }
+
+  function bindMultiplayerEvents() {
+    var modal = document.getElementById('modal-multiplayer');
+    var btnOpen = document.getElementById('btn-open-multiplayer');
+    var btnClose = document.getElementById('btn-mp-close');
+    var btnQuick = document.getElementById('btn-mp-quick');
+    var btnJoin = document.getElementById('btn-mp-join');
+    var btnRefresh = document.getElementById('btn-mp-refresh');
+    var nameInput = document.getElementById('mp-player-name');
+
+    if (nameInput && profile.playerName) {
+      nameInput.value = profile.playerName;
+    }
+
+    if (btnOpen && modal) {
+      btnOpen.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        setMpStatus('Enter a room code or tap Quick Join PUBLIC to fight live.', false);
+        modal.classList.remove('hidden');
+        refreshMpRoomsList();
+      });
+    }
+
+    if (btnClose && modal) {
+      btnClose.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        modal.classList.add('hidden');
+      });
+    }
+
+    if (btnQuick) {
+      btnQuick.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        var codeInput = document.getElementById('mp-room-code');
+        if (codeInput) codeInput.value = 'PUBLIC';
+        joinMultiplayerRoom('PUBLIC');
+      });
+    }
+
+    if (btnJoin) {
+      btnJoin.addEventListener('click', function () {
+        Audio.unlock();
+        Audio.playSfx('ui');
+        joinMultiplayerRoom();
+      });
+    }
+
+    if (btnRefresh) {
+      btnRefresh.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        refreshMpRoomsList();
+      });
+    }
+
+    if (Multiplayer) {
+      Multiplayer.setHandlers({
+        onStatus: function (text, isErr) {
+          setMpStatus(text, isErr);
+        },
+        onError: function (msg) {
+          setMpStatus(msg, true);
+        },
+        onJoined: function (msg) {
+          if (msg.validatedLoadout && Customization) {
+            Customization.applyServerValidatedLoadout(
+              msg.validatedLoadout.hero_id,
+              msg.validatedLoadout
+            );
+          }
+          enterMultiplayerArena(msg.roomCode, msg.snapshot);
+        },
+        onRestarted: function (snapshot) {
+          enterMultiplayerArena(mpRoomCode || (snapshot && snapshot.code) || 'PUBLIC', snapshot);
+        },
+        onSnapshot: function (snapshot) {
+          if (!isMultiplayer || !snapshot) return;
+          var synced = Combat.applyServerSnapshot(snapshot, Multiplayer.getPlayerId());
+          fighters = synced.fighters;
+          if (synced.player) {
+            player = synced.player;
+            UI.refreshSkillBarLabels(player.hero);
+          }
+          matchTimeRemaining = snapshot.matchTimeRemaining;
+          UI.updateRoomBadge(snapshot.code, fighters);
+          if (snapshot.matchOver && mode === 'playing') {
+            finishMatch();
+          }
+        },
+        onEvents: function (events) {
+          if (!isMultiplayer) return;
+          Combat.ingestServerEvents(
+            events,
+            Multiplayer.getPlayerId(),
+            settings,
+            function (killer, victim, abilityName) {
+              UI.addKillFeed(killer, victim, abilityName);
+            },
+            function (coins, xp) {
+              matchEarnedCoins += coins;
+              matchEarnedXp += xp;
+              profile.coins += coins;
+              profile.xp += xp;
+              while (profile.xp >= CONFIG.XP_PER_LEVEL) {
+                profile.xp -= CONFIG.XP_PER_LEVEL;
+                profile.level += 1;
+              }
+              saveProfile();
+            },
+          );
+        },
+        onDisconnect: function () {
+          if (isMultiplayer && mode === 'playing') {
+            UI.addKillFeed({ name: 'Arena' }, { name: 'Connection lost' }, 'Offline');
+          }
+        },
+      });
+    }
+  }
+
+  function enterMultiplayerArena(roomCode, snapshot) {
+    var modal = document.getElementById('modal-multiplayer');
+    if (modal) modal.classList.add('hidden');
+
+    isMultiplayer = true;
+    isSandbox = false;
+    isPaused = false;
+    mpRoomCode = roomCode || 'PUBLIC';
+    mpInputTimer = 0;
+    mpHeldAttackTimer = 0;
+    mode = 'playing';
+    matchEarnedCoins = 0;
+    matchEarnedXp = 0;
+
+    Combat.reset();
+    UI.clearKillFeed();
+
+    var synced = Combat.applyServerSnapshot(snapshot, Multiplayer.getPlayerId());
+    fighters = synced.fighters;
+    player = synced.player;
+    matchTimeRemaining = snapshot ? snapshot.matchTimeRemaining : CONFIG.MATCH_DURATION_SECONDS;
+
+    if (player) {
+      UI.refreshSkillBarLabels(player.hero);
+    }
+    Sandbox.syncWithState(false, player);
+    UI.updateRoomBadge(mpRoomCode, fighters);
+    Controls.updateTouchVisibility(settings.forceTouchControls);
+    setPaused(false);
+    UI.showScreen('screen-game');
+    Audio.startMusic('arena');
+  }
+
+  function bindSettingsEvents() {
+    var modal = document.getElementById('modal-settings');
+    var btnClose = document.getElementById('btn-settings-close');
+    var sfxToggle = document.getElementById('set-sfx-enabled');
+    var musicToggle = document.getElementById('set-music-enabled');
+    var autoAimToggle = document.getElementById('set-auto-aim');
+    var difficultySel = document.getElementById('set-difficulty');
+    var dmgToggle = document.getElementById('set-damage-numbers');
+    var touchToggle = document.getElementById('set-force-touch');
+
+    if (btnClose && modal) {
+      btnClose.addEventListener('click', function () {
+        Audio.playSfx('ui');
+        modal.classList.add('hidden');
+      });
+    }
+
+    if (sfxToggle) {
+      sfxToggle.checked = settings.sfxEnabled;
+      sfxToggle.addEventListener('change', function () {
+        settings.sfxEnabled = sfxToggle.checked;
+        Audio.updateSettings(settings);
+        saveSettings();
+      });
+    }
+
+    if (musicToggle) {
+      musicToggle.checked = settings.musicEnabled;
+      musicToggle.addEventListener('change', function () {
+        settings.musicEnabled = musicToggle.checked;
+        Audio.updateSettings(settings);
+        if (settings.musicEnabled) {
+          Audio.startMusic(mode === 'playing' ? 'arena' : 'menu');
+        }
+        saveSettings();
+      });
+    }
+
+    if (autoAimToggle) {
+      autoAimToggle.checked = settings.autoAim;
+      autoAimToggle.addEventListener('change', function () {
+        settings.autoAim = autoAimToggle.checked;
+        saveSettings();
+      });
+    }
+
+    if (difficultySel) {
+      difficultySel.value = settings.difficulty;
+      difficultySel.addEventListener('change', function () {
+        settings.difficulty = difficultySel.value;
+        saveSettings();
+      });
+    }
+
+    if (dmgToggle) {
+      dmgToggle.checked = settings.showDamageNumbers;
+      dmgToggle.addEventListener('change', function () {
+        settings.showDamageNumbers = dmgToggle.checked;
+        saveSettings();
+      });
+    }
+
+    if (touchToggle) {
+      touchToggle.checked = settings.forceTouchControls;
+      touchToggle.addEventListener('change', function () {
+        settings.forceTouchControls = touchToggle.checked;
+        Controls.updateTouchVisibility(settings.forceTouchControls);
+        saveSettings();
+      });
+    }
+  }
+
+  function openSettingsModal() {
+    var modal = document.getElementById('modal-settings');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function handleSelectHero(heroId) {
+    if (profile.unlockedHeroes.indexOf(heroId) === -1) return;
+    profile.selectedHero = heroId;
+    saveProfile();
+    refreshMenus();
+  }
+
+  function handleUnlockHero(heroId) {
+    var hero = window.BOK.getHeroById(heroId);
+    if (!hero || profile.unlockedHeroes.indexOf(heroId) !== -1) return;
+    if (profile.coins < hero.cost) return;
+
+    profile.coins -= hero.cost;
+    profile.unlockedHeroes.push(heroId);
+    profile.selectedHero = heroId;
+    saveProfile();
+    if (Customization) {
+      Customization.notifyHeroUnlock(heroId);
+    }
+    Audio.playSfx('levelup');
+    refreshMenus();
+  }
+
+  function refreshMenus() {
+    var selectedHero = window.BOK.getHeroById(profile.selectedHero);
+    UI.updateLobbyProfile(profile, selectedHero);
+    UI.renderHeroSelectGrid(profile, profile.selectedHero, handleSelectHero, handleUnlockHero);
+    if (AdMob) {
+      AdMob.renderAllMountedWidgets();
+    }
+  }
+
+  function startMatch(sandboxFlag) {
+    if (isMultiplayer && Multiplayer) {
+      Multiplayer.leaveRoom();
+    }
+    isMultiplayer = false;
+    mpRoomCode = null;
+    isSandbox = Boolean(sandboxFlag);
+    isPaused = false;
+    mode = 'playing';
+    matchTimeRemaining = CONFIG.MATCH_DURATION_SECONDS;
+    matchEarnedCoins = 0;
+    matchEarnedXp = 0;
+
+    Combat.reset();
+    if (Monsters) Monsters.reset();
+    UI.clearKillFeed();
+    UI.updateRoomBadge(null, []);
+
+    fighters = [];
+    var hero = window.BOK.getHeroById(profile.selectedHero);
+    var playerSpawn = Arena.findSafeSpawn(fighters);
+    var customOpts = Customization
+      ? {
+          cosmetics: Customization.getActiveCosmetics(hero.id),
+          stats: Customization.getComputedStats(hero.id),
+        }
+      : null;
+    player = Combat.createFighter(
+      'player',
+      profile.playerName || 'Player',
+      hero,
+      true,
+      playerSpawn,
+      false,
+      customOpts
+    );
+    fighters.push(player);
+
+    var botCount = isSandbox ? 2 : CONFIG.FIGHTERS_PER_MATCH - 1;
+    var bots = Bots.createBotPool(botCount, hero.id, fighters);
+    for (var i = 0; i < bots.length; i += 1) {
+      fighters.push(bots[i]);
+    }
+
+    UI.refreshSkillBarLabels(player.hero);
+    Sandbox.syncWithState(isSandbox, player);
+    Controls.updateTouchVisibility(settings.forceTouchControls);
+    setPaused(false);
+
+    UI.showScreen('screen-game');
+    Audio.startMusic('arena');
+  }
+
+  function finishMatch() {
+    mode = 'results';
+    isPaused = false;
+    setPaused(false);
+    Audio.startMusic('menu');
+    UI.renderResults(fighters, player, matchEarnedCoins, matchEarnedXp, {
+      isSandbox: isSandbox,
+      roomCode: isMultiplayer ? mpRoomCode : null,
+    });
+  }
+
+  function returnToMenu() {
+    if (isMultiplayer && Multiplayer) {
+      Multiplayer.leaveRoom();
+    }
+    isMultiplayer = false;
+    mpRoomCode = null;
+    UI.updateRoomBadge(null, []);
+    mode = 'menu';
+    isPaused = false;
+    Audio.startMusic('menu');
+    refreshMenus();
+    UI.showScreen('screen-menu');
+  }
+
+  function setPaused(nextPaused) {
+    isPaused = nextPaused;
+    var pauseModal = document.getElementById('modal-pause');
+    if (pauseModal) {
+      pauseModal.classList.toggle('hidden', !isPaused);
+    }
+  }
+
+  function handlePauseToggle() {
+    if (mode !== 'playing') return;
+    var settingsModal = document.getElementById('modal-settings');
+    if (settingsModal && !settingsModal.classList.contains('hidden')) {
+      settingsModal.classList.add('hidden');
+      return;
+    }
+    setPaused(!isPaused);
+  }
+
+  function handleChestBroken(attacker, chestCfg, scaledCoins, scaledXp) {
+    UI.addKillFeed(attacker, { name: 'Treasure Chest' }, '+20% DMG (20s)');
+    if (!isSandbox && attacker && attacker.isPlayer) {
+      var coinsAward = typeof scaledCoins === 'number' ? scaledCoins : chestCfg.coinsReward;
+      var xpAward = typeof scaledXp === 'number' ? scaledXp : chestCfg.xpReward;
+      matchEarnedCoins += coinsAward;
+      matchEarnedXp += xpAward;
+      profile.coins += coinsAward;
+      profile.xp += xpAward;
+      while (profile.xp >= CONFIG.XP_PER_LEVEL) {
+        profile.xp -= CONFIG.XP_PER_LEVEL;
+        profile.level += 1;
+      }
+      saveProfile();
+      Audio.playSfx('levelup');
+    }
+  }
+
+  function handleKill(attacker, victim, abilityName) {
+    UI.addKillFeed(attacker, victim, abilityName);
+    if (!isSandbox && attacker && attacker.isPlayer) {
+      matchEarnedCoins += CONFIG.KILL_COINS_REWARD;
+      matchEarnedXp += CONFIG.KILL_XP_REWARD;
+      profile.coins += CONFIG.KILL_COINS_REWARD;
+      profile.xp += CONFIG.KILL_XP_REWARD;
+      while (profile.xp >= CONFIG.XP_PER_LEVEL) {
+        profile.xp -= CONFIG.XP_PER_LEVEL;
+        profile.level += 1;
+      }
+      saveProfile();
+    }
+  }
+
+  function updateCamera() {
+    if (!canvas || !player) return;
+    var targetX = player.x - canvas.width / 2;
+    var targetY = player.y - canvas.height / 2;
+
+    var maxCamX = Math.max(0, CONFIG.ARENA_WIDTH - canvas.width);
+    var maxCamY = Math.max(0, CONFIG.ARENA_HEIGHT - canvas.height);
+
+    camera.x = Math.max(0, Math.min(maxCamX, targetX));
+    camera.y = Math.max(0, Math.min(maxCamY, targetY));
+
+    var shake = Combat.getCameraShake();
+    if (shake > 0.1) {
+      camera.x += (Math.random() - 0.5) * shake * 2;
+      camera.y += (Math.random() - 0.5) * shake * 2;
+    }
+  }
+
+  function findNearestTargetAngle(maxRange) {
+    if (!player) return null;
+    var bestDist = maxRange || 460;
+    var bestAngle = null;
+    for (var i = 0; i < fighters.length; i += 1) {
+      var f = fighters[i];
+      if (f.id === player.id || !f.alive) continue;
+      var d = Math.hypot(f.x - player.x, f.y - player.y);
+      if (d < bestDist) {
+        bestDist = d;
+        bestAngle = Math.atan2(f.y - player.y, f.x - player.x);
+      }
+    }
+    if (bestAngle === null && Monsters) {
+      var monLimit = maxRange || 460;
+      var mons = Monsters.getMonsters();
+      for (var m = 0; m < mons.length; m += 1) {
+        var mon = mons[m];
+        if (!mon.alive) continue;
+        var dm = Math.hypot(mon.x - player.x, mon.y - player.y);
+        if (dm < monLimit) {
+          monLimit = dm;
+          bestAngle = Math.atan2(mon.y - player.y, mon.x - player.x);
+        }
+      }
+      var chest = Monsters.getChest();
+      if (chest && chest.alive) {
+        var dc = Math.hypot(chest.x - player.x, chest.y - player.y);
+        if (dc < monLimit) {
+          bestAngle = Math.atan2(chest.y - player.y, chest.x - player.x);
+        }
+      }
+    }
+    return bestAngle;
+  }
+
+  function stepMultiplayer(dt, inputState) {
+    if (player && player.alive) {
+      if (inputState.skillAim && inputState.skillAim.active && !inputState.skillAim.isDragging) {
+        var autoA = settings && settings.autoAim ? findNearestTargetAngle(460) : null;
+        inputState.skillAim.angle = autoA !== null ? autoA : player.angle;
+      }
+
+      if (inputState.mouseAimActive) {
+        var worldMouseX = inputState.mouseX + camera.x;
+        var worldMouseY = inputState.mouseY + camera.y;
+        player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+      } else if (Math.abs(inputState.moveX) > 0.05 || Math.abs(inputState.moveY) > 0.05) {
+        player.angle = Math.atan2(inputState.moveY, inputState.moveX);
+      }
+
+      mpInputTimer -= dt;
+      if (mpInputTimer <= 0) {
+        mpInputTimer = 0.033;
+        Multiplayer.sendInput(inputState.moveX, inputState.moveY, player.angle);
+      }
+
+      mpHeldAttackTimer -= dt;
+      if (inputState.attackHeld && mpHeldAttackTimer <= 0) {
+        mpHeldAttackTimer = 0.12;
+        var heldAngle = player.angle;
+        if (settings && settings.autoAim && !inputState.mouseAimActive) {
+          var heldAuto = findNearestTargetAngle(420);
+          if (heldAuto !== null) heldAngle = heldAuto;
+        }
+        Multiplayer.sendCast('attack', heldAngle);
+      }
+
+      while (inputState.queuedCasts.length > 0) {
+        var cast = inputState.queuedCasts.shift();
+        var castAngle = player.angle;
+        if (cast.aimOverride && typeof cast.aimOverride.angle === 'number') {
+          castAngle = cast.aimOverride.angle;
+        } else if (settings && settings.autoAim && !inputState.mouseAimActive) {
+          var snapAngle = findNearestTargetAngle(460);
+          if (snapAngle !== null) castAngle = snapAngle;
+        }
+        Multiplayer.sendCast(cast.slot, castAngle);
+      }
+    } else {
+      inputState.queuedCasts.length = 0;
+    }
+
+    Combat.tickVisuals(dt);
+    UI.updateKillFeed(dt);
+    updateCamera();
+
+    if (ctx && canvas) {
+      Arena.render(ctx, camera, canvas.width, canvas.height, elapsedSec);
+      Combat.renderWorldCombat(
+        ctx,
+        camera,
+        fighters,
+        inputState.skillAim,
+        canvas.width,
+        canvas.height
+      );
+    }
+
+    UI.updateHud(player, fighters, matchTimeRemaining, false);
+  }
+
+  function step(timestamp) {
+    var dt = lastTimestamp ? Math.min(0.05, (timestamp - lastTimestamp) / 1000) : 0.016;
+    lastTimestamp = timestamp;
+    elapsedSec += dt;
+
+    if (mode === 'playing') {
+      var inputState = Controls.getState();
+      if (isMultiplayer) {
+        stepMultiplayer(dt, inputState);
+      } else if (!isPaused) {
+        if (!isSandbox) {
+          matchTimeRemaining -= dt;
+          if (matchTimeRemaining <= 0) {
+            matchTimeRemaining = 0;
+            finishMatch();
+          }
+        }
+
+        if (mode === 'playing') {
+          Player.update(player, dt, inputState, camera, fighters, handleKill, settings);
+
+          for (var i = 0; i < fighters.length; i += 1) {
+            if (!fighters[i].isPlayer && !fighters[i].isDummy) {
+              Bots.update(fighters[i], dt, fighters, handleKill, settings);
+            } else if (fighters[i].isDummy) {
+              Combat.updateFighterVitals(fighters[i], dt, fighters, handleKill, settings);
+            }
+          }
+
+          Combat.update(dt, fighters, handleKill, settings);
+          UI.updateKillFeed(dt);
+          updateCamera();
+
+          if (ctx && canvas) {
+            Arena.render(ctx, camera, canvas.width, canvas.height, elapsedSec);
+            Combat.renderWorldCombat(
+              ctx,
+              camera,
+              fighters,
+              inputState.skillAim,
+              canvas.width,
+              canvas.height
+            );
+          }
+
+          UI.updateHud(player, fighters, matchTimeRemaining, isSandbox);
+        }
+      }
+    }
+
+    animationId = window.requestAnimationFrame(step);
+  }
+
+  function startLoop() {
+    if (animationId !== null) window.cancelAnimationFrame(animationId);
+    animationId = window.requestAnimationFrame(step);
+  }
+
+  return {
+    init: init,
+  };
+})();

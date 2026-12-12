@@ -1,0 +1,183 @@
+/**
+ * BATTLE OF KINGS — Game Configuration & Balance Constants
+ * All values reflect the offline recreation specification.
+ */
+window.BOK = window.BOK || {};
+
+window.BOK.CONFIG = {
+  GAME_TITLE: 'BATTLE OF KINGS',
+  ARENA_WIDTH: 2200,
+  ARENA_HEIGHT: 2200,
+  GRID_SIZE: 100,
+
+  MATCH_DURATION_SECONDS: 300, // 5 minutes
+  FIGHTERS_PER_MATCH: 10, // 1 human + 9 bots
+  RESPAWN_TIME_SECONDS: 3.0,
+  SPAWN_SHIELD_SECONDS: 3.0,
+
+  BASE_ENTITY_RADIUS: 22,
+  BASE_HEALTH: 500,
+  BASE_ENERGY: 100,
+  BASE_SPEED: 220,
+  BASE_DEFENSE: 10,
+  ENERGY_REGEN_PER_SEC: 9,
+
+  KILL_XP_REWARD: 60,
+  KILL_COINS_REWARD: 100,
+  XP_PER_LEVEL: 100,
+  LEVEL_UP_HEAL: 70,
+
+  KILL_FEED_MAX: 5,
+  KILL_FEED_TTL: 6.0,
+
+  COLORS: {
+    BACKGROUND: '#050a18',
+    GRID: 'rgba(56, 114, 210, 0.14)',
+    BORDER: '#3b82f6',
+    NEON_GREEN: '#22ff88',
+    CYAN: '#00e5ff',
+    PURPLE: '#a855f7',
+    PINK: '#ff2e93',
+    GOLD: '#facc15',
+    WHITE: '#f8fafc',
+  },
+
+  BOT_NAMES: [
+    'Kaelen',
+    'Vespera',
+    'Drakon',
+    'Lyra',
+    'Zephyr',
+    'Nyx',
+    'Orion',
+    'Soren',
+    'Valen',
+    'Astra',
+    'Riven',
+    'Cassian',
+  ],
+
+  DIFFICULTIES: {
+    easy: { label: 'Easy', intervalSec: 0.65, aimJitter: 0.28, reaction: 0.55 },
+    normal: { label: 'Normal', intervalSec: 0.35, aimJitter: 0.16, reaction: 0.78 },
+    hard: { label: 'Hard', intervalSec: 0.18, aimJitter: 0.08, reaction: 0.92 },
+    expert: { label: 'Expert', intervalSec: 0.09, aimJitter: 0.03, reaction: 1.0 },
+  },
+
+  STORAGE_SETTINGS_KEY: 'bok_settings_v2',
+  STORAGE_PROFILE_KEY: 'bok_profile_v2',
+
+  DEFAULT_SETTINGS: {
+    sfxEnabled: true,
+    musicEnabled: true,
+    autoAim: true,
+    showDamageNumbers: true,
+    difficulty: 'normal',
+    forceTouchControls: true,
+  },
+
+  DEFAULT_PROFILE: {
+    coins: 0,
+    xp: 0,
+    level: 1,
+    unlockedHeroes: ['sovereign'],
+    selectedHero: 'sovereign',
+  },
+
+  TREASURE_CHEST: {
+    x: 1100,
+    y: 1100,
+    radius: 34,
+    maxHp: 1000,
+    respawnSeconds: 60,
+    xpReward: 150,
+    coinsReward: 250,
+    healPct: 0.5,
+    damageBuffPct: 0.2,
+    damageBuffSeconds: 20,
+  },
+
+  MONSTER_TYPES: {
+    voidling: {
+      id: 'voidling',
+      name: 'Voidling',
+      classification: 'Common',
+      color: '#22ff88',
+      coreColor: '#00e5ff',
+      radius: 17,
+      maxHp: 60,
+      damage: 10,
+      defense: 0,
+      speed: 170,
+      attackRange: 65,
+      detectionRange: 180,
+      leashRange: 300,
+      attackInterval: 1.2,
+      xpReward: 15,
+      respawnSeconds: 12,
+      maxAlive: 12,
+      groupSize: 3,
+      spritePath: 'assets/images/enemies/voidling.svg',
+    },
+    rift_brute: {
+      id: 'rift_brute',
+      name: 'Rift Brute',
+      classification: 'Elite',
+      color: '#a855f7',
+      coreColor: '#ff2e93',
+      radius: 26,
+      maxHp: 220,
+      damage: 20,
+      defense: 5,
+      speed: 105,
+      attackRange: 95,
+      detectionRange: 220,
+      leashRange: 350,
+      attackInterval: 1.8,
+      windupSeconds: 0.45,
+      xpReward: 35,
+      respawnSeconds: 35,
+      maxAlive: 5,
+      groupSize: 1,
+      spritePath: 'assets/images/enemies/rift_brute.svg',
+    },
+    ancient_guardian: {
+      id: 'ancient_guardian',
+      name: 'Ancient Guardian',
+      classification: 'Boss',
+      color: '#00e5ff',
+      coreColor: '#e0f2fe',
+      radius: 38,
+      maxHp: 600,
+      damage: 30,
+      defense: 10,
+      speed: 85,
+      attackRange: 130,
+      detectionRange: 280,
+      leashRange: 420,
+      attackInterval: 2.2,
+      xpReward: 80,
+      respawnSeconds: 90,
+      maxAlive: 1,
+      groupSize: 1,
+      spritePath: 'assets/images/enemies/ancient_guardian.svg',
+      abilities: {
+        crystalSlam: { name: 'Crystal Slam', damage: 30, radius: 150, windup: 0.8, cooldown: 6 },
+        crystalShockwave: { name: 'Crystal Shockwave', damage: 40, radius: 210, windup: 1.2, cooldown: 10 },
+      },
+    },
+  },
+
+  MONSTER_CAMPS: [
+    { id: 'void_nw', type: 'voidling', x: 520, y: 440, count: 3 },
+    { id: 'void_ne', type: 'voidling', x: 1680, y: 440, count: 3 },
+    { id: 'void_sw', type: 'voidling', x: 520, y: 1760, count: 3 },
+    { id: 'void_se', type: 'voidling', x: 1680, y: 1760, count: 3 },
+    { id: 'brute_lu', type: 'rift_brute', x: 260, y: 760, count: 1 },
+    { id: 'brute_ru', type: 'rift_brute', x: 1940, y: 760, count: 1 },
+    { id: 'brute_ll', type: 'rift_brute', x: 260, y: 1440, count: 1 },
+    { id: 'brute_rl', type: 'rift_brute', x: 1940, y: 1440, count: 1 },
+    { id: 'brute_sc', type: 'rift_brute', x: 1100, y: 1620, count: 1 },
+    { id: 'boss_nc', type: 'ancient_guardian', x: 1100, y: 580, count: 1 },
+  ],
+};

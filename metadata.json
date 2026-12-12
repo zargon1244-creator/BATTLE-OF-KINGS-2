@@ -1,0 +1,6 @@
+{
+  "name": "HTML Folder",
+  "description": "A workspace and static html folder for organizing, editing, and previewing HTML and CSS files.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

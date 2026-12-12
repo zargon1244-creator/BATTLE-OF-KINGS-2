@@ -1,0 +1,366 @@
+/* Virtual joystick, curved MOBA tap-drag skill pad, and responsive breakpoints */
+.controls-hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+}
+
+/* Bottom-left Circular Blue Virtual Joystick */
+.joystick-zone {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(10, 18, 42, 0.78) 72%);
+  border: 2px solid rgba(59, 130, 246, 0.72);
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.25);
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-zone.is-hidden-desktop {
+  display: none;
+}
+
+.joystick-dir {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.joystick-dir-up {
+  top: 10px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid #60a5fa;
+}
+
+.joystick-dir-down {
+  bottom: 10px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid #60a5fa;
+}
+
+.joystick-dir-left {
+  left: 10px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 7px solid #60a5fa;
+}
+
+.joystick-dir-right {
+  right: 10px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #60a5fa;
+}
+
+.joystick-knob {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #60a5fa, #3b82f6);
+  border: 2px solid rgba(147, 197, 253, 0.65);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+  transform: translate(0px, 0px);
+  pointer-events: none;
+}
+
+/* Bottom-right MOBA Curved Skill Arc + Large Sword Attack Button */
+.skill-wheel-cluster {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  width: 264px;
+  height: 236px;
+  pointer-events: none;
+}
+
+.skill-arc-btn {
+  --skill-glow: #38bdf8;
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(16, 28, 64, 0.94), rgba(5, 10, 24, 0.96));
+  border: 2.2px solid var(--skill-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  transition: transform 0.1s ease, box-shadow 0.12s ease;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--skill-glow) 30%, transparent), 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+.skill-arc-btn svg {
+  filter: drop-shadow(0 0 5px var(--skill-glow));
+  pointer-events: none;
+}
+
+.skill-arc-btn:active,
+.skill-arc-btn.is-aiming {
+  transform: scale(1.07);
+  box-shadow: 0 0 22px var(--skill-glow);
+}
+
+.skill-arc-btn.is-on-cooldown {
+  opacity: 0.58;
+}
+
+.skill-arc-btn.is-low-energy {
+  border-color: rgba(239, 68, 68, 0.78);
+}
+
+/* Individual positions around the bottom-right basic attack button */
+.skill-pos-attack {
+  right: 4px;
+  bottom: 4px;
+  width: 96px;
+  height: 96px;
+  border-width: 2.8px;
+}
+
+.skill-pos-Q {
+  right: 178px;
+  bottom: 8px;
+  width: 62px;
+  height: 62px;
+}
+
+.skill-pos-E {
+  right: 152px;
+  bottom: 76px;
+  width: 62px;
+  height: 62px;
+}
+
+.skill-pos-R {
+  right: 92px;
+  bottom: 126px;
+  width: 62px;
+  height: 62px;
+}
+
+.skill-pos-F {
+  right: 112px;
+  bottom: 4px;
+  width: 56px;
+  height: 56px;
+}
+
+.skill-pos-Space {
+  right: 14px;
+  bottom: 142px;
+  width: 68px;
+  height: 68px;
+  border-width: 2.5px;
+}
+
+.skill-pos-T {
+  right: 176px;
+  bottom: 144px;
+  width: 56px;
+  height: 56px;
+}
+
+.skill-upgrade-plus {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #facc15;
+  color: #070b18;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #050a18;
+  pointer-events: auto;
+}
+
+.skill-badge-num {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #060d20;
+  border: 1.5px solid var(--skill-glow);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.skill-cd-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(4, 8, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+/* Mini drag thumb inside an aiming skill button */
+.skill-drag-thumb {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--skill-glow);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px var(--skill-glow);
+  pointer-events: none;
+  display: none;
+}
+
+.skill-arc-btn.is-aiming .skill-drag-thumb {
+  display: block;
+}
+
+/* Drag-to-Cancel Zone during Tap-Drag Skill Cast */
+.skill-cancel-zone {
+  position: absolute;
+  right: 228px;
+  bottom: 190px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(127, 29, 29, 0.82);
+  border: 2px solid #ef4444;
+  color: #fecaca;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.35);
+}
+
+.skill-cancel-zone.is-hot {
+  background: #dc2626;
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .hud-leaderboard {
+    width: 150px;
+    padding: 5px 8px;
+  }
+
+  .leaderboard-item {
+    font-size: 0.7rem;
+  }
+
+  #minimap-canvas {
+    width: 88px;
+    height: 88px;
+  }
+
+  .joystick-zone {
+    left: 14px;
+    bottom: 12px;
+    width: 108px;
+    height: 108px;
+  }
+
+  .skill-wheel-cluster {
+    right: 10px;
+    bottom: 10px;
+    transform: scale(0.84);
+    transform-origin: bottom right;
+  }
+
+  .hud-bottom-center {
+    bottom: 8px;
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hud-layer {
+    padding: 10px;
+  }
+
+  .hud-leaderboard {
+    width: 158px;
+    padding: 6px 8px;
+  }
+
+  .leaderboard-item {
+    font-size: 0.72rem;
+  }
+
+  .kill-feed {
+    width: 170px;
+  }
+
+  #minimap-canvas {
+    width: 92px;
+    height: 92px;
+  }
+
+  .joystick-zone {
+    left: 12px;
+    bottom: 14px;
+    width: 112px;
+    height: 112px;
+  }
+
+  .joystick-knob {
+    width: 44px;
+    height: 44px;
+  }
+
+  .skill-wheel-cluster {
+    right: 10px;
+    bottom: 12px;
+    transform: scale(0.86);
+    transform-origin: bottom right;
+  }
+
+  .hud-bottom-center {
+    bottom: 10px;
+    width: calc(100% - 26px);
+    max-width: 240px;
+  }
+
+  .hud-mini-vitals {
+    display: none;
+  }
+
+  .results-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

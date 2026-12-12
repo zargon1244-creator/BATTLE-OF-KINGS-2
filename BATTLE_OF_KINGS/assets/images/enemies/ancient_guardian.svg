@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <radialGradient id="bossCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </radialGradient>
+    <filter id="bossGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Massive cyan crystal shoulder & back spires (top-down silhouette) -->
+  <g filter="url(#bossGlow)" stroke="#a5f3fc" stroke-width="2">
+    <polygon points="12,56 34,26 54,48 36,78" fill="#06b6d4" />
+    <polygon points="148,56 126,26 106,48 124,78" fill="#06b6d4" />
+    <polygon points="24,108 46,84 60,118 36,130" fill="#0891b2" />
+    <polygon points="136,108 114,84 100,118 124,130" fill="#0891b2" />
+  </g>
+  <!-- Heavy dark stone golem carapace -->
+  <polygon points="80,18 120,40 130,86 106,132 54,132 30,86 40,40" fill="#1e293b" stroke="#38bdf8" stroke-width="4" />
+  <polygon points="80,28 110,46 116,84 98,118 62,118 44,84 50,46" fill="#0f172a" stroke="#0ea5e9" stroke-width="2" />
+  <!-- Armored stone helm -->
+  <polygon points="56,36 80,16 104,36 96,56 64,56" fill="#334155" stroke="#7dd3fc" stroke-width="2.2" />
+  <!-- Visor glow -->
+  <rect x="66" y="39" width="11" height="5" rx="2" fill="#67e8f9" />
+  <rect x="83" y="39" width="11" height="5" rx="2" fill="#67e8f9" />
+  <!-- Bright cyan hexagonal crystal core -->
+  <polygon points="80,58 100,70 100,94 80,106 60,94 60,70" fill="url(#bossCore)" stroke="#e0f2fe" stroke-width="2.5" filter="url(#bossGlow)" />
+</svg>
